@@ -12,6 +12,8 @@ public class PackageTest extends BaseTest {
 
         TranspotationPage transportationPage = new TranspotationPage(driver);
 
+        transportationPage.clickCookies();
+
         transportationPage.clickPackageButton();
 
         captureScreenshot("select_package_search");

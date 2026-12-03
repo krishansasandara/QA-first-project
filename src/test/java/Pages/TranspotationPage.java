@@ -16,6 +16,7 @@ public class TranspotationPage {
     WebDriver driver;
     WebDriverWait wait;
 
+    By cookies = By.xpath("/html/body/div[8]/aside/div[1]/div/button[1]");
     By packageButton = By.xpath("//*[@id=\"c100500\"]/section/ul/li[5]");
     By ferryButton = By.xpath("//*[@id=\"c100500\"]/section/ul/li[1]");
     By ferryRoundTrip = By.xpath("//*[@id=\"ferries-form-type-1\"]");
@@ -30,10 +31,18 @@ public class TranspotationPage {
     By closePassenger = By.xpath("//*[@id=\"ferries-form\"]/fieldset[2]/div[7]/div/button");
     By bookNow = By.xpath("//*[@id=\"ferries-form\"]/fieldset[2]/div[8]/button");
 
-
     public TranspotationPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+    }
+
+    public void clickCookies() {
+
+        WebElement element = wait.until(
+                ExpectedConditions.elementToBeClickable(cookies)
+        );
+
+        element.click();
     }
 
 
