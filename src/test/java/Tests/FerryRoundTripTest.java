@@ -1,8 +1,14 @@
 package Tests;
 
 import Base.BaseTest;
+import Pages.OneWayeSearchListPage;
 import Pages.TranspotationPage;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.annotations.Test;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+
 
 public class FerryRoundTripTest extends BaseTest {
 
@@ -10,6 +16,10 @@ public class FerryRoundTripTest extends BaseTest {
     public void transportationFerryRoundBookingTest() {
 
         TranspotationPage transportationPage = new TranspotationPage(driver);
+
+        OneWayeSearchListPage oneWayeSearchListPage = new OneWayeSearchListPage(driver);
+
+        transportationPage.clickCookies();
 
         transportationPage.clickFerryButton();
 
@@ -29,6 +39,22 @@ public class FerryRoundTripTest extends BaseTest {
         captureScreenshot("add_all_data");
 
         transportationPage.clickGetStarted();
+
+        transportationPage.switchToBookingTab();
+
+        oneWayeSearchListPage.selectPanoramaAdvanceFare();
+
+        oneWayeSearchListPage.clickNextButton();
+
+
+
+
+
+
+
+
+
     }
+
 
 }

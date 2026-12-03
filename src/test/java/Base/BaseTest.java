@@ -1,11 +1,15 @@
+
 package Base;
 
 import Utils.ExtendReportManager;
 import Utils.screenshotUtil;
+
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
+
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
@@ -17,14 +21,15 @@ import java.lang.reflect.Method;
 public class BaseTest {
 
     protected WebDriver driver;
+
     protected static ExtentReports extent;
+
     protected ExtentTest test;
 
 
     // Initialize Extent Report before the suite
     @BeforeSuite
     public void setUpReport() {
-
 
         extent = ExtendReportManager.createInstance();
     }
@@ -34,16 +39,15 @@ public class BaseTest {
     @BeforeMethod
     public void setUp(Method method) {
 
-
-        // Create report entry using the test method name
+        // Create report entry
         test = extent.createTest(method.getName());
 
-
-        // Launch browser
+        // Launch Chrome browser
         driver = new ChromeDriver();
-        driver.manage().window().maximize();
-        driver.get("https://www.frs-clipper.com/");
 
+        driver.manage().window().maximize();
+
+        driver.get("https://www.frs-clipper.com/");
 
         test.info("Browser launched successfully");
     }
@@ -53,70 +57,95 @@ public class BaseTest {
     @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
 
-
-        // If the test fails
-        if (result.getStatus() == ITestResult.FAILURE) {
-
-
-            // Record actual error in the report
-            test.fail(result.getThrowable());
-
-
-            // Capture failure screenshot
-            captureScreenshot("Failure_Screenshot");
-
-
+        if (driver == null) {
+            return;
         }
-
-
-        // If the test passes
-        else if (result.getStatus() == ITestResult.SUCCESS) {
-
-
-            test.pass("Test Passed Successfully");
-
-
-            // Capture success screenshot
-            captureScreenshot("Success_Screenshot");
-
-
-        }
-
-
-        // If the test is skipped
-        else if (result.getStatus() == ITestResult.SKIP) {
-
-
-            test.skip("Test Skipped");
-        }
-
-
-        // Close the browser
-//        if (driver != null) {
-//            driver.quit();
-//        }
-    }
-
-
-    // Reusable method to capture and attach screenshots
-    public void captureScreenshot(String screenshotName) {
-
 
         try {
 
+            // Check whether browser session is active
+            boolean browserActive = isDriverActive();
 
-            String path = screenshotUtil.takeScreenshot(
-                    driver, screenshotName);
+            // If test fails
+            if (result.getStatus() == ITestResult.FAILURE) {
+
+                test.fail(result.getThrowable());
+
+                if (browserActive) {
+                    captureScreenshot("Failure_Screenshot");
+                }
+            }
+
+            // If test passes
+            else if (result.getStatus() == ITestResult.SUCCESS) {
+
+                test.pass("Test Passed Successfully");
+
+                if (browserActive) {
+                    captureScreenshot("Success_Screenshot");
+                }
+            }
+
+            // If test is skipped
+            else if (result.getStatus() == ITestResult.SKIP) {
+
+                test.skip("Test Skipped");
+            }
+
+        } finally {
+
+//            // Close browser safely
+//            if (isDriverActive()) {
+//                driver.quit();
+//            }
+
+            driver = null;
+        }
+    }
 
 
-            test.info(screenshotName)
-                    .addScreenCaptureFromPath(path);
+    // Check whether WebDriver session is active
+    private boolean isDriverActive() {
 
+        try {
+
+            if (driver != null) {
+
+                driver.getWindowHandles();
+
+                return true;
+            }
 
         } catch (Exception e) {
 
+            return false;
+        }
 
-            System.out.println("Screenshot capture failed");
+        return false;
+    }
+
+
+    // Reusable screenshot method
+    public void captureScreenshot(String screenshotName) {
+
+        try {
+
+            if (isDriverActive()) {
+
+                String path = screenshotUtil.takeScreenshot(
+                        driver,
+                        screenshotName
+                );
+
+                test.info(screenshotName)
+                        .addScreenCaptureFromPath(path);
+            }
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "Screenshot capture failed: " + e.getMessage()
+            );
         }
     }
 
@@ -125,7 +154,9 @@ public class BaseTest {
     @AfterSuite(alwaysRun = true)
     public void tearDownReport() {
 
+        if (extent != null) {
 
-        extent.flush();
+            extent.flush();
+        }
     }
 }

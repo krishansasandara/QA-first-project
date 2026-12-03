@@ -10,6 +10,7 @@ import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.ArrayList;
 
 public class TranspotationPage {
 
@@ -30,6 +31,8 @@ public class TranspotationPage {
     By child1Age = By.xpath("//*[@id=\"ferries-form-children-1\"]");
     By closePassenger = By.xpath("//*[@id=\"ferries-form\"]/fieldset[2]/div[7]/div/button");
     By bookNow = By.xpath("//*[@id=\"ferries-form\"]/fieldset[2]/div[8]/button");
+
+
 
     public TranspotationPage(WebDriver driver) {
         this.driver = driver;
@@ -161,6 +164,7 @@ public class TranspotationPage {
         );
 
         element.click();
+
     }
 
     public void switchToBookingTab() {
@@ -177,4 +181,9 @@ public class TranspotationPage {
             }
         }
     }
+
+
+
+
+
 }
